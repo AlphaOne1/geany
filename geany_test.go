@@ -73,38 +73,41 @@ func TestPrintSimple(t *testing.T) {
 	assert.Contains(t, string(target), `"VcsTime": "unknown"`)
 }
 
+var (
+	errBrokenReader = errors.New("broken reader")
+	errBrokenWriter = errors.New("broken writer")
+)
+
 type BrokenNIO struct {
 	cnt  int
 	From int
 	To   int
 }
 
-func (b *BrokenNIO) Read(input []byte) (n int, err error) {
-	if (b.cnt >= b.From || b.From == 0) &&
-		(b.cnt < b.To || b.To == 0) {
-
-		b.cnt++
-
-		return 0, errors.New("broken reader")
+func (b *BrokenNIO) Read(input []byte) (int, error) {
+	if b.broken() {
+		return 0, errBrokenReader
 	}
-
-	b.cnt++
 
 	return len(input), nil
 }
 
-func (b *BrokenNIO) Write(input []byte) (n int, err error) {
-	if (b.cnt >= b.From || b.From == 0) &&
-		(b.cnt < b.To || b.To == 0) {
-
-		b.cnt++
-
-		return 0, errors.New("broken writer")
+func (b *BrokenNIO) Write(input []byte) (int, error) {
+	if b.broken() {
+		return 0, errBrokenWriter
 	}
+
+	return len(input), nil
+}
+
+// broken tells, if the current operation fails, and counts the operation.
+func (b *BrokenNIO) broken() bool {
+	broken := (b.cnt >= b.From || b.From == 0) &&
+		(b.cnt < b.To || b.To == 0)
 
 	b.cnt++
 
-	return len(input), nil
+	return broken
 }
 
 func TestBrokenLogoWriter(t *testing.T) {

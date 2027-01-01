@@ -29,15 +29,10 @@ linters:
             linters:
               - cyclop
               - dupword
-              - err113
               - funlen
               - gocognit
               - maintidx
               - nestif
-
-          - path: examples/
-            linters:
-                - err113
 
     settings:
         cyclop:
