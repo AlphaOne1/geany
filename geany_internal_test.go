@@ -9,15 +9,8 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
-
-func Must[T any](t T, err error) T {
-	if err != nil {
-		panic(err)
-	}
-
-	return t
-}
 
 func TestPrepareLogoDataNormal(t *testing.T) {
 	t.Parallel()
@@ -37,13 +30,16 @@ func TestPrepareLogoDataNormal(t *testing.T) {
 
 //nolint:paralleltest // this test manipulates the global state
 func TestPrepareLogoDataMocked(t *testing.T) {
+	workDir, wdErr := os.Getwd()
+	require.NoError(t, wdErr)
+
 	old := getBuildInfo
 	getBuildInfo = func() (*debug.BuildInfo, bool) {
 		result := debug.BuildInfo{
 			GoVersion: "go1.0",
-			Path:      Must(os.Getwd()),
+			Path:      workDir,
 			Main: debug.Module{
-				Path:    Must(os.Getwd()),
+				Path:    workDir,
 				Version: "1.0",
 				Sum:     "deadbeafcafe",
 				Replace: nil,
