@@ -151,8 +151,14 @@ library or to be implemented with minimal effort. So far, there are no additiona
 runtime libraries selected. For testing purposes widely used
 [testify](https://github.com/stretchr/testify) is imported.
 
+The tools used during development (gotestsum for test reports) are pinned via
+`tool` directives in the separate module `tools/`, so that Dependabot updates
+them while users of *geany* do not inherit their dependencies. Run them with
+`go tool -modfile=tools/go.mod <tool>`, e.g.
+`go tool -modfile=tools/go.mod gotestsum -- ./...`.
+
 Dependencies are also checked by the linter and must be registered there.
-Dependency updates are generally tracked by dependabot.
+Dependency updates are generally tracked by dependabot (for both modules).
 
 Concerning the validity of obtained artifacts, *geany* relies on the
 well-established Go module management. It downloads the exact version from
