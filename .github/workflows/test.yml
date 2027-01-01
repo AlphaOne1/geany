@@ -31,15 +31,19 @@ jobs:
             with:
                 egress-policy: audit
 
-          - name: Install Go
-            uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
-            with:
-                go-version: ${{matrix.go-version}}
-
           - name: Checkout
             uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
             with:
                 fetch-depth: 1
+
+          - name: Install Go
+            uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+            with:
+                go-version: ${{matrix.go-version}}
+                # the module cache holds the downloads of both modules
+                cache-dependency-path: |
+                    go.sum
+                    tools/go.sum
 
           - name: Test
             run: go tool -modfile=tools/go.mod gotestsum --junitfile junit.xml -- -race -v `go list ./...` --covermode=atomic --coverpkg=./... --coverprofile=coverage.txt
@@ -78,15 +82,15 @@ jobs:
 #            with:
 #                egress-policy: audit
 #
-#          - name: Install Go
-#            uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
-#            with:
-#                go-version: ${{matrix.go-version}}
-#
 #          - name: Checkout
 #            uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 #            with:
 #                fetch-depth: 1
+#
+#          - name: Install Go
+#            uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+#            with:
+#                go-version: ${{matrix.go-version}}
 #
 #          - name: Run Fuzz Test
 #            shell: bash
